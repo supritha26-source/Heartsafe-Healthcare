@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "store.json");
 
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "2mb" })); // room for a resized prescription photo
 app.use(express.static(path.join(__dirname, "public")));
 
 // ---------- tiny JSON-file store ----------
@@ -75,7 +75,7 @@ app.put("/api/card", (req, res) => {
 const EMERGENCY_STEPS = [
   "Call emergency services immediately (112 in India, or 108 for ambulance).",
   "Keep the person calm, seated or lying down, and loosen tight clothing.",
-  "If they are not allergic to aspirin and are conscious, give one aspirin (325 mg) to chew, unless a doctor has said otherwise.",
+  "Aspirin needs medical verification first: only give it if a doctor or emergency operator advises it, the person is conscious, and they are not allergic to aspirin.",
   "If they stop breathing or become unresponsive, start CPR: firm, fast chest compressions in the centre of the chest.",
   "Use an AED if one is nearby and follow its voice prompts.",
   "Note the time symptoms began and share the emergency card with the paramedics.",
@@ -128,6 +128,54 @@ app.post("/api/symptoms", (req, res) => {
 app.get("/api/symptoms", (req, res) => {
   const { symptomLogs } = loadStore();
   res.json(symptomLogs.slice(0, 20));
+});
+
+// ---------- API: caregiver extras (conditions, medicines, prescription photo, doses taken) ----------
+const str2 = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+
+function sanitizeExtras(b) {
+  const meds = Array.isArray(b.meds)
+    ? b.meds.slice(0, 40).map((m) => ({
+        id: str(m && m.id, 40) || Math.random().toString(36).slice(2, 10),
+        name: str(m && m.name, 100),
+        dose: str(m && m.dose, 60),
+        times: Array.isArray(m && m.times)
+          ? m.times.filter((t) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).slice(0, 8)
+          : [],
+      })).filter((m) => m.name)
+    : [];
+  const conditions = Array.isArray(b.conditions)
+    ? b.conditions.filter((c) => typeof c === "string").map((c) => c.slice(0, 60)).slice(0, 20)
+    : [];
+  const rxImage = str2(b.rxImage, 1500000);
+  const taken = {};
+  if (b.taken && typeof b.taken === "object") {
+    Object.keys(b.taken).slice(-14).forEach((day) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Array.isArray(b.taken[day])) {
+        taken[day] = b.taken[day].filter((k) => typeof k === "string").slice(0, 200);
+      }
+    });
+  }
+  return {
+    conditions,
+    otherCond: str(b.otherCond, 200),
+    meds,
+    rxImage: rxImage.startsWith("data:image/") ? rxImage : "",
+    taken,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+app.get("/api/extras", (req, res) => {
+  const { extras } = loadStore();
+  res.json(extras || { conditions: [], otherCond: "", meds: [], rxImage: "", taken: {} });
+});
+
+app.put("/api/extras", (req, res) => {
+  const store = loadStore();
+  store.extras = sanitizeExtras(req.body || {});
+  saveStore(store);
+  res.json(store.extras);
 });
 
 // ---------- health check ----------

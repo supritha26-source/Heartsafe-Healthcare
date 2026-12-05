@@ -4,86 +4,277 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Heart Emergency Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <h1>Heart Emergency Card</h1>
-    <p class="sub">For caregivers. Fill this in once, keep it ready.</p>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <!-- Hero: heart image + pulse -->
+  <header class="hero">
+    <div class="hero-text reveal">
+      <p class="eyebrow">Caregiver emergency kit</p>
+      <h1>Heart Emergency Card</h1>
+      <p class="sub">Keep the heart history, medicines and contacts ready. When seconds matter, nothing is searched for.</p>
+      <div class="bpm">
+        <span class="bpm-dot"></span>
+        <span class="bpm-num">72</span><span class="bpm-unit">BPM</span>
+      </div>
+    </div>
+    <div class="heart-stage reveal">
+      <img id="heart3d" class="heart-img" src="heart-blend.png" alt="Anatomical human heart" />
+    </div>
+    <div class="ecg-wrap reveal" aria-hidden="true">
+      <svg viewBox="0 0 300 90" preserveAspectRatio="none">
+        <defs>
+          <path id="beat" d="M0 45 H40 L48 38 L54 45 H70 L76 52 L84 6 L92 80 L98 45 H130 L138 34 L146 45 H300" />
+        </defs>
+        <g class="ecg">
+          <use href="#beat" />
+          <use href="#beat" x="300" />
+        </g>
+      </svg>
+    </div>
   </header>
 
-  <!-- Emergency banner, shown when the risk flag fires -->
+  <!-- Alert banner: shown by the risk flag -->
   <section id="alert" class="alert hidden" role="alert">
     <strong id="alertTitle"></strong>
     <p id="alertMsg"></p>
     <a class="btn danger" href="tel:112">Call 112</a>
   </section>
 
+  <!-- Big SOS button: opens the emergency screen -->
+  <div class="sos-hero">
+    <button id="sosOpen" class="sos-big" type="button">
+      <span class="sos-word">SOS</span>
+      <span class="sos-sub">Emergency info · call 112 · share location</span>
+    </button>
+  </div>
+
+  <!-- Tabs: static, no hover movement -->
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab-btn" role="tab" data-tab="tab-home" aria-selected="true">Home</button>
+    <button class="tab-btn" role="tab" data-tab="tab-caregiver" aria-selected="false">Medical profile</button>
+    <button class="tab-btn" role="tab" data-tab="tab-reminders" aria-selected="false">Reminders</button>
+    <button class="tab-btn" role="tab" data-tab="tab-nearby" aria-selected="false">Nearby hospitals</button>
+    <button class="tab-btn" role="tab" data-tab="tab-qr" aria-selected="false">QR code</button>
+    <button class="tab-btn" role="tab" data-tab="tab-card" aria-selected="false">Emergency card</button>
+  </nav>
+
   <main>
-    <section class="panel">
-      <h2>Quick actions</h2>
-      <div class="row">
-        <a class="btn danger" href="tel:112">Call 112</a>
-        <a class="btn danger" href="tel:108">Call 108 (ambulance)</a>
-        <button class="btn" id="showCardBtn">Show emergency card</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Emergency steps</h2>
-      <ol id="steps"></ol>
-      <p class="muted" id="disclaimer"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Log symptoms</h2>
-      <p class="muted">Tick anything you notice right now.</p>
-      <form id="symptomForm" class="checks">
-        <label><input type="checkbox" name="chestDiscomfort" /> Chest discomfort or pressure</label>
-        <label><input type="checkbox" name="shortnessOfBreath" /> Shortness of breath</label>
-        <label><input type="checkbox" name="armOrJawPain" /> Pain in arm, jaw or back</label>
-        <label><input type="checkbox" name="sweating" /> Cold or unusual sweating</label>
-        <label><input type="checkbox" name="nausea" /> Nausea</label>
-        <label><input type="checkbox" name="dizziness" /> Dizziness</label>
-        <label><input type="checkbox" name="fatigue" /> Unusual fatigue</label>
-        <button class="btn primary" type="submit">Check and log</button>
-      </form>
-      <div id="riskResult" class="result hidden"></div>
-      <h3>Recent logs</h3>
-      <ul id="logs" class="logs"></ul>
-    </section>
-
-    <section class="panel">
-      <h2>Emergency card details</h2>
-      <form id="cardForm" class="grid">
-        <label>Patient name *<input name="patientName" required maxlength="100" /></label>
-        <label>Age<input name="age" type="number" min="0" max="130" /></label>
-        <label>Blood group<input name="bloodGroup" maxlength="5" placeholder="e.g. O+" /></label>
-        <label>Doctor name<input name="doctorName" maxlength="100" /></label>
-        <label>Doctor phone<input name="doctorPhone" maxlength="30" /></label>
-        <label>Preferred hospital<input name="hospitalPreference" maxlength="150" /></label>
-        <label class="full">Heart conditions and history<textarea name="conditions" rows="2" maxlength="500"></textarea></label>
-        <label class="full">Current medications<textarea name="medications" rows="2" maxlength="500"></textarea></label>
-        <label class="full">Allergies (especially aspirin, penicillin, iodine)<textarea name="allergies" rows="2" maxlength="300"></textarea></label>
-        <label class="full">Notes for paramedics<textarea name="notes" rows="2" maxlength="500"></textarea></label>
-
-        <fieldset class="full">
-          <legend>Emergency contacts (up to 5)</legend>
-          <div id="contacts"></div>
-          <button type="button" class="btn" id="addContact">Add contact</button>
-        </fieldset>
-
-        <div class="full row">
-          <button class="btn primary" type="submit">Save card</button>
-          <span id="saveStatus" class="muted"></span>
+    <!-- HOME -->
+    <section id="tab-home" class="tabpane">
+      <section class="panel">
+        <h2>Quick actions</h2>
+        <div class="row">
+          <a class="btn danger" href="tel:112">Call 112</a>
+          <a class="btn danger" href="tel:108">Call 108 (ambulance)</a>
+          <button class="btn" id="showCardBtn">Show emergency card</button>
         </div>
-      </form>
+      </section>
+
+      <section class="panel">
+        <h2>Emergency steps</h2>
+        <ol id="steps" class="steps"></ol>
+        <p class="muted" id="disclaimer"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Log symptoms</h2>
+        <p class="muted">Tick anything you notice right now.</p>
+        <form id="symptomForm" class="checks">
+          <label><input type="checkbox" name="chestDiscomfort" /> Chest discomfort or pressure</label>
+          <label><input type="checkbox" name="shortnessOfBreath" /> Shortness of breath</label>
+          <label><input type="checkbox" name="armOrJawPain" /> Pain in arm, jaw or back</label>
+          <label><input type="checkbox" name="sweating" /> Cold or unusual sweating</label>
+          <label><input type="checkbox" name="nausea" /> Nausea</label>
+          <label><input type="checkbox" name="dizziness" /> Dizziness</label>
+          <label><input type="checkbox" name="fatigue" /> Unusual fatigue</label>
+          <button class="btn primary" type="submit">Check and log</button>
+        </form>
+        <div id="riskResult" class="result hidden"></div>
+        <h3>Recent logs</h3>
+        <ul id="logs" class="logs"></ul>
+      </section>
     </section>
 
-    <!-- Read-only view of the saved card -->
-    <section id="cardView" class="panel card-view hidden"></section>
+    <!-- MEDICAL PROFILE (caregiver) -->
+    <section id="tab-caregiver" class="tabpane hidden">
+      <section class="panel">
+        <h2>Medical conditions</h2>
+        <p class="muted">Tick every condition that applies to the person you care for.</p>
+        <form id="condForm" class="checks two-col">
+          <label><input type="checkbox" name="cond" value="Diabetes" /> Diabetes</label>
+          <label><input type="checkbox" name="cond" value="High blood pressure" /> High blood pressure</label>
+          <label><input type="checkbox" name="cond" value="Heart disease" /> Heart disease</label>
+          <label><input type="checkbox" name="cond" value="Asthma" /> Asthma</label>
+          <label><input type="checkbox" name="cond" value="Kidney disease" /> Kidney disease</label>
+          <label><input type="checkbox" name="cond" value="Thyroid disorder" /> Thyroid disorder</label>
+          <label><input type="checkbox" name="cond" value="Past stroke" /> Past stroke</label>
+          <label><input type="checkbox" name="cond" value="High cholesterol" /> High cholesterol</label>
+        </form>
+        <label class="field">Other conditions
+          <input id="otherCond" maxlength="200" placeholder="Anything else the doctor has noted" />
+        </label>
+        <div class="row">
+          <button class="btn primary" id="saveCond" type="button">Save conditions</button>
+          <span id="condStatus" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Prescription</h2>
+        <p class="muted">Upload a clear photo of the latest prescription. It stays on this device only.</p>
+        <input id="rxFile" type="file" accept="image/*" />
+        <div id="rxPreview" class="rx-preview hidden"><img id="rxImg" alt="Prescription" /></div>
+        <div class="row">
+          <button class="btn" id="rxRemove" type="button">Remove prescription</button>
+          <span id="rxStatus" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Medicines and tablets</h2>
+        <p class="muted">Add each tablet and the times it is taken, for example 08:00, 20:00.</p>
+        <form id="medForm" class="grid">
+          <label>Tablet name *<input name="name" required maxlength="100" placeholder="e.g. Metformin" /></label>
+          <label>Dose<input name="dose" maxlength="60" placeholder="e.g. 500 mg, 1 tablet" /></label>
+          <label class="full">Times (24-hour, comma separated)<input name="times" maxlength="120" placeholder="08:00, 20:00" /></label>
+          <div class="full row">
+            <button class="btn primary" type="submit">Add medicine</button>
+            <span id="medStatus" class="muted"></span>
+          </div>
+        </form>
+        <ul id="medList" class="logs"></ul>
+      </section>
+    </section>
+
+    <!-- REMINDERS -->
+    <section id="tab-reminders" class="tabpane hidden">
+      <section class="panel">
+        <h2>Today's medicines</h2>
+        <p class="muted">Reminders show while this page is open. Tap Taken once a dose is given.</p>
+        <div id="remNotice" class="result hidden"></div>
+        <ul id="doseList" class="logs"></ul>
+      </section>
+    </section>
+
+    <!-- NEARBY HOSPITALS -->
+    <section id="tab-nearby" class="tabpane hidden">
+      <section class="panel">
+        <h2>Nearby hospitals</h2>
+        <p class="muted">Finds hospitals within 8 km using OpenStreetMap. Needs internet. In an emergency, call 108 or 112 first.</p>
+        <div class="row">
+          <button class="btn primary" id="useLoc" type="button">Use my location</button>
+          <a class="btn" href="https://www.google.com/maps/search/hospitals+near+me" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+        <form id="areaForm" class="row" style="margin-top:14px">
+          <input id="areaInput" placeholder="Or type your city or area" maxlength="120" style="flex:1;min-width:200px" />
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <p id="nearStatus" class="muted"></p>
+        <ul id="hospList" class="logs"></ul>
+      </section>
+    </section>
+
+    <!-- QR CODE -->
+    <section id="tab-qr" class="tabpane hidden">
+      <section class="panel">
+        <h2>Emergency QR code</h2>
+        <p class="muted">Paramedics can scan this code to read the emergency card, conditions and medicines. Keep a printed copy with the person.</p>
+        <div class="row">
+          <button class="btn primary" id="makeQr" type="button">Generate QR code</button>
+          <span id="qrStatus" class="muted"></span>
+        </div>
+        <div id="qrOut" class="qr-out hidden">
+          <img id="qrImg" alt="Emergency QR code" />
+          <a id="qrDownload" class="btn" download="emergency-qr.png">Download QR</a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Read a QR code</h2>
+        <p class="muted">Upload a photo of the QR code, or scan with the camera.</p>
+        <div class="row">
+          <input id="qrFile" type="file" accept="image/*" />
+          <button class="btn" id="camBtn" type="button">Scan with camera</button>
+          <button class="btn hidden" id="camStop" type="button">Stop camera</button>
+        </div>
+        <video id="cam" class="cam hidden" playsinline muted></video>
+        <div id="qrResult" class="result hidden"></div>
+      </section>
+    </section>
+
+    <!-- EMERGENCY CARD -->
+    <section id="tab-card" class="tabpane hidden">
+      <section class="panel">
+        <h2>Emergency card details</h2>
+        <form id="cardForm" class="grid">
+          <label>Patient name *<input name="patientName" required maxlength="100" /></label>
+          <label>Age<input name="age" type="number" min="0" max="130" /></label>
+          <label>Blood group<input name="bloodGroup" maxlength="5" placeholder="e.g. O+" /></label>
+          <label>Doctor name<input name="doctorName" maxlength="100" /></label>
+          <label>Doctor phone<input name="doctorPhone" maxlength="30" /></label>
+          <label>Preferred hospital<input name="hospitalPreference" maxlength="150" /></label>
+          <label class="full">Heart conditions and history<textarea name="conditions" rows="2" maxlength="500"></textarea></label>
+          <label class="full">Current medications<textarea name="medications" rows="2" maxlength="500"></textarea></label>
+          <label class="full">Allergies (especially aspirin, penicillin, iodine)<textarea name="allergies" rows="2" maxlength="300"></textarea></label>
+          <label class="full">Notes for paramedics<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+
+          <fieldset class="full">
+            <legend>Emergency contacts (up to 5)</legend>
+            <div id="contacts"></div>
+            <button type="button" class="btn" id="addContact">Add contact</button>
+          </fieldset>
+
+          <div class="full row">
+            <button class="btn primary" type="submit">Save card</button>
+            <span id="saveStatus" class="muted"></span>
+          </div>
+        </form>
+      </section>
+
+      <section id="cardView" class="panel card-view hidden"></section>
+    </section>
   </main>
 
+  <!-- EMERGENCY SCREEN (opened by SOS button or #sos link) -->
+  <section id="sosScreen" class="sos-screen hidden" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
+    <div class="sos-top">
+      <h1 id="sosTitle">EMERGENCY</h1>
+      <button id="sosClose" class="sos-close" type="button" aria-label="Close emergency screen">✕</button>
+    </div>
+    <a class="sos-call" href="tel:112">CALL 112</a>
+
+    <h2 class="sos-h">Patient</h2>
+    <div id="sosInfo" class="sos-info"></div>
+
+    <h2 class="sos-h">Emergency contacts</h2>
+    <div id="sosContacts" class="sos-contacts"></div>
+    <div id="sosNotify" class="sos-notify-wrap"></div>
+
+    <h2 class="sos-h">Location</h2>
+    <button id="sosLocate" class="sos-btn sos-locate" type="button">Share my current location</button>
+    <p id="sosLocStatus" class="sos-note"></p>
+    <p class="sos-note">Messages open in your SMS or WhatsApp app. Press Send there to deliver them. This shares your location once, not continuously.</p>
+  </section>
+
+  <nav class="action-bar" aria-label="Emergency calls">
+    <a class="btn danger" href="tel:112">Call 112</a>
+    <a class="btn danger" href="tel:108">Call 108</a>
+  </nav>
+
+  <footer class="foot">Not medical advice. In an emergency, call 112 or 108.</footer>
+
+  <script src="qrcode-generator.js"></script>
+  <script src="jsQR.js"></script>
+  <script src="fx.js"></script>
   <script src="app.js"></script>
+  <script src="features.js"></script>
+  <script src="nearby.js"></script>
+  <script src="sos.js"></script>
 </body>
 </html>

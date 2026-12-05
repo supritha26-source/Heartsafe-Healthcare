@@ -120,7 +120,7 @@ function showRisk(risk) {
   const reasons = risk.reasons.length
     ? `<ul>${risk.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`
     : "";
-  box.innerHTML = `<strong>${esc(risk.message)}</strong>${reasons}`;
+  box.innerHTML = `<span class="risk-tag">${esc(risk.level.toUpperCase())}</span><br><strong>${esc(risk.message)}</strong>${reasons}`;
 
   const alert = $("#alert");
   if (risk.level === "emergency") {
@@ -132,32 +132,57 @@ function showRisk(risk) {
   }
 }
 
-function renderLogs(logs) {
-  $("#logs").innerHTML = logs.length
-    ? logs
-        .map((l) => `<li>${new Date(l.timestamp).toLocaleString()} · ${esc(l.risk.level)} (score ${l.risk.score})</li>`)
-        .join("")
-    : `<li class="muted">No logs yet.</li>`;
+const LEVEL_LABEL = { emergency: "EMERGENCY", watch: "WATCH", none: "NONE" };
+
+function renderLogs(logs, error) {
+  const list = $("#logs");
+  list.innerHTML = "";
+  if (error) {
+    list.innerHTML = `<li class="muted">Could not load the log: ${esc(error)}</li>`;
+    return;
+  }
+  if (!logs.length) {
+    list.innerHTML = `<li class="muted">No logs yet. Tick symptoms above and press "Check and log".</li>`;
+    return;
+  }
+  list.innerHTML = logs
+    .map((l) => {
+      const level = (l.risk && l.risk.level) || "none";
+      const reasons = l.risk && l.risk.reasons && l.risk.reasons.length
+        ? l.risk.reasons.join(", ")
+        : "no symptoms ticked";
+      return `<li class="log-entry ${esc(level)}">
+        <span class="risk-tag">${esc(LEVEL_LABEL[level] || level.toUpperCase())}</span>
+        <div><strong>${esc(new Date(l.timestamp).toLocaleString())}</strong></div>
+        <div class="muted">${esc(reasons)}</div>
+      </li>`;
+    })
+    .join("");
 }
 
 $("#symptomForm").onsubmit = async (e) => {
   e.preventDefault();
+  const form = e.target;
   const body = {};
-  new FormData(e.target).forEach((_, k) => (body[k] = true));
+  new FormData(form).forEach((_, k) => (body[k] = true));
   try {
     const entry = await api("/api/symptoms", { method: "POST", body: JSON.stringify(body) });
     showRisk(entry.risk);
-    loadLogs();
+    form.reset();
+    await loadLogs();
   } catch (err) {
-    alert(err.message);
+    const box = $("#riskResult");
+    box.className = "result watch";
+    box.classList.remove("hidden");
+    box.textContent = "Could not save this log: " + err.message;
   }
 };
 
 async function loadLogs() {
   try {
     renderLogs(await api("/api/symptoms"));
-  } catch {
-    renderLogs([]);
+  } catch (err) {
+    renderLogs([], err.message);
   }
 }
 
