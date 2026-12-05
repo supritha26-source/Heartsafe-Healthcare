@@ -1,3 +1,4 @@
+
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -90,7 +91,7 @@ $("#cardForm").onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target;
   const body = Object.fromEntries(new FormData(f).entries());
-  body.emergencyContacts = readContacts().filter((c) => c.name || c.phone);
+  body.emergencyContacts = readContacts();
   $("#saveStatus").textContent = "Saving…";
   try {
     const card = await api("/api/card", { method: "PUT", body: JSON.stringify(body) });
@@ -190,3 +191,62 @@ async function loadLogs() {
 loadSteps();
 loadCard();
 loadLogs();
+
+// ---------- experimental ML assessment ----------
+const mlForm = $("#mlForm");
+
+if (mlForm) {
+  mlForm.onsubmit = async (e) => {
+    e.preventDefault();
+
+    const button = $("#mlSubmit");
+    const resultBox = $("#mlResult");
+
+    const formData = new FormData(mlForm);
+    const body = {};
+
+    for (const [key, value] of formData.entries()) {
+      body[key] = Number(value);
+    }
+
+    button.disabled = true;
+    button.textContent = "Running model...";
+
+    resultBox.className = "result";
+    resultBox.classList.remove("hidden");
+    resultBox.textContent = "Running experimental assessment...";
+
+    try {
+      const result = await api("/api/ml-predict", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+
+      if (!result.success) {
+        throw new Error(result.message || "Prediction failed");
+      }
+
+      const heading = result.prediction === 1
+        ? "Positive classification"
+        : "Negative classification";
+
+      resultBox.className = "result";
+      resultBox.classList.remove("hidden");
+
+      resultBox.innerHTML = `
+        <strong>${esc(heading)}</strong>
+        <p>${esc(result.result)}</p>
+        <p>${esc(result.disclaimer)}</p>
+      `;
+
+    } catch (error) {
+      resultBox.className = "result watch";
+      resultBox.classList.remove("hidden");
+      resultBox.textContent = "ML assessment failed: " + error.message;
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Run Experimental ML Assessment";
+    }
+  };
+}

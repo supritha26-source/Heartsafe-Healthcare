@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -98,6 +99,120 @@
         <div id="riskResult" class="result hidden"></div>
         <h3>Recent logs</h3>
         <ul id="logs" class="logs"></ul>
+      </section>
+
+      <!-- EXPERIMENTAL ML ASSESSMENT -->
+      <section class="panel" id="mlAssessmentPanel">
+        <h2>Experimental Heart Risk Assessment</h2>
+        <p class="muted">Enter the required dataset features to run the experimental ML model.</p>
+
+        <form id="mlForm" class="grid">
+
+          <label>Age
+            <input type="number" name="age.1" min="29" max="77" required />
+          </label>
+
+          <label>Sex (dataset code)
+            <select name="sex" required>
+              <option value="">Select</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+            </select>
+          </label>
+
+          <label>Chest pain type (dataset code)
+            <select name="cp" required>
+              <option value="">Select</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+
+          <label>Resting blood pressure
+            <input type="number" name="trestbps" min="94" max="200" required />
+          </label>
+
+          <label>Cholesterol
+            <input type="number" name="chol" min="126" max="564" required />
+          </label>
+
+          <label>Fasting blood sugar (dataset code)
+            <select name="fbs" required>
+              <option value="">Select</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+            </select>
+          </label>
+
+          <label>Resting ECG (dataset code)
+            <select name="restecg" required>
+              <option value="">Select</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </label>
+
+          <label>Maximum heart rate
+            <input type="number" name="thalach" min="71" max="202" required />
+          </label>
+
+          <label>Exercise-induced angina (dataset code)
+            <select name="exang" required>
+              <option value="">Select</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+            </select>
+          </label>
+
+          <label>Oldpeak
+            <input type="number" name="oldpeak" min="0" max="6.2" step="0.1" required />
+          </label>
+
+          <label>Slope (dataset code)
+            <select name="slope" required>
+              <option value="">Select</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+
+          <label>Major vessels (dataset code)
+            <select name="ca" required>
+              <option value="">Select</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+
+          <label>Thal (dataset code)
+            <select name="thal" required>
+              <option value="">Select</option>
+              <option value="3">3</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </label>
+
+          <div class="full">
+            <button type="submit" class="btn primary" id="mlSubmit">
+              Run Experimental ML Assessment
+            </button>
+          </div>
+        </form>
+
+        <div id="mlResult" class="result hidden" aria-live="polite"></div>
+
+        <p class="muted">
+          This experimental model is not clinically validated and cannot
+          diagnose or rule out heart disease. Do not use its result to delay
+          emergency medical care.
+        </p>
       </section>
     </section>
 
