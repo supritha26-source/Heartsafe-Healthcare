@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heart Emergency Card</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>Heart Emergency Card</h1>
+    <p class="sub">For caregivers. Fill this in once, keep it ready.</p>
+  </header>
+
+  <!-- Emergency banner, shown when the risk flag fires -->
+  <section id="alert" class="alert hidden" role="alert">
+    <strong id="alertTitle"></strong>
+    <p id="alertMsg"></p>
+    <a class="btn danger" href="tel:112">Call 112</a>
+  </section>
+
+  <main>
+    <section class="panel">
+      <h2>Quick actions</h2>
+      <div class="row">
+        <a class="btn danger" href="tel:112">Call 112</a>
+        <a class="btn danger" href="tel:108">Call 108 (ambulance)</a>
+        <button class="btn" id="showCardBtn">Show emergency card</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Emergency steps</h2>
+      <ol id="steps"></ol>
+      <p class="muted" id="disclaimer"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Log symptoms</h2>
+      <p class="muted">Tick anything you notice right now.</p>
+      <form id="symptomForm" class="checks">
+        <label><input type="checkbox" name="chestDiscomfort" /> Chest discomfort or pressure</label>
+        <label><input type="checkbox" name="shortnessOfBreath" /> Shortness of breath</label>
+        <label><input type="checkbox" name="armOrJawPain" /> Pain in arm, jaw or back</label>
+        <label><input type="checkbox" name="sweating" /> Cold or unusual sweating</label>
+        <label><input type="checkbox" name="nausea" /> Nausea</label>
+        <label><input type="checkbox" name="dizziness" /> Dizziness</label>
+        <label><input type="checkbox" name="fatigue" /> Unusual fatigue</label>
+        <button class="btn primary" type="submit">Check and log</button>
+      </form>
+      <div id="riskResult" class="result hidden"></div>
+      <h3>Recent logs</h3>
+      <ul id="logs" class="logs"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Emergency card details</h2>
+      <form id="cardForm" class="grid">
+        <label>Patient name *<input name="patientName" required maxlength="100" /></label>
+        <label>Age<input name="age" type="number" min="0" max="130" /></label>
+        <label>Blood group<input name="bloodGroup" maxlength="5" placeholder="e.g. O+" /></label>
+        <label>Doctor name<input name="doctorName" maxlength="100" /></label>
+        <label>Doctor phone<input name="doctorPhone" maxlength="30" /></label>
+        <label>Preferred hospital<input name="hospitalPreference" maxlength="150" /></label>
+        <label class="full">Heart conditions and history<textarea name="conditions" rows="2" maxlength="500"></textarea></label>
+        <label class="full">Current medications<textarea name="medications" rows="2" maxlength="500"></textarea></label>
+        <label class="full">Allergies (especially aspirin, penicillin, iodine)<textarea name="allergies" rows="2" maxlength="300"></textarea></label>
+        <label class="full">Notes for paramedics<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+
+        <fieldset class="full">
+          <legend>Emergency contacts (up to 5)</legend>
+          <div id="contacts"></div>
+          <button type="button" class="btn" id="addContact">Add contact</button>
+        </fieldset>
+
+        <div class="full row">
+          <button class="btn primary" type="submit">Save card</button>
+          <span id="saveStatus" class="muted"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Read-only view of the saved card -->
+    <section id="cardView" class="panel card-view hidden"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
